@@ -38,7 +38,7 @@
         </div>
         <div class="score-badge" id="scoreBadge" title="Số câu trả lời đúng">
           <span>✓</span>
-          <strong id="scoreText">0/4</strong>
+          <strong id="scoreText">0/5</strong>
         </div>
         <button class="btn-icon btn-sound" id="btnSound" title="Bật/Tắt âm thanh" aria-pressed="true">
           <span id="soundIcon">🔊</span>
@@ -97,8 +97,8 @@
           <p class="menu-eyebrow">MÔ PHỎNG LỊCH SỬ TƯƠNG TÁC</p>
           <h1 class="menu-title">CON ĐƯỜNG TƠ LỤA</h1>
           <p class="menu-subtitle">
-            Khởi hành từ thương cảng <strong>Tuyền Châu</strong>, vượt qua <strong>4 điểm mốc lịch sử</strong>
-            cùng những chướng ngại vật đầy kịch tính để tiến tới <strong>Constantinople</strong>!
+            Khởi hành từ <strong>Quảng Châu</strong> (đường bộ) hoặc <strong>Tuyền Châu</strong> (đường biển),
+            vượt qua <strong>5 điểm mốc lịch sử</strong> cùng những chướng ngại vật đầy kịch tính để tiến tới <strong>Constantinople</strong>!
           </p>
         </div>
 
@@ -127,20 +127,22 @@
             </div>
 
             <p class="route-card-desc">
-              Vượt sa mạc Gobi, thảo nguyên Trung Á và cao nguyên Ba Tư với các thử thách:
-              <em>Bão cát, Cướp sa mạc, Đá lở, Hỏa hoạn</em>.
+              Xuất phát từ Quảng Châu qua Tràng An, vượt sa mạc Gobi, Trung Á và Ba Tư với các thử thách:
+              <em>Lũ quét, Bão cát, Cướp sa mạc, Đá lở, Hỏa hoạn</em>.
             </p>
 
             <div class="route-stops">
-              <span class="stop-chip stop-chip--start">Tuyền Châu</span>
+              <span class="stop-chip stop-chip--start">Quảng Châu</span>
               <span class="stop-arrow">→</span>
-              <span class="stop-chip">1. Đôn Hoàng</span>
+              <span class="stop-chip">1. Tràng An</span>
               <span class="stop-arrow">→</span>
-              <span class="stop-chip">2. Samarkand</span>
+              <span class="stop-chip">2. Đôn Hoàng</span>
               <span class="stop-arrow">→</span>
-              <span class="stop-chip">3. Isfahan</span>
+              <span class="stop-chip">3. Samarkand</span>
               <span class="stop-arrow">→</span>
-              <span class="stop-chip">4. Constantinople</span>
+              <span class="stop-chip">4. Isfahan</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">5. Constantinople</span>
             </div>
 
             <div class="route-cta route-cta--land">
@@ -170,8 +172,8 @@
             </div>
 
             <p class="route-card-desc">
-              Ra khơi qua Biển Đông, Ấn Độ Dương, Biển Đỏ và Địa Trung Hải với các thử thách:
-              <em>Cướp biển, Sóng dữ, Xoáy nước, Giông bão</em>.
+              Ra khơi từ Tuyền Châu qua Biển Đông, Ấn Độ Dương, Biển Đỏ và Địa Trung Hải với các thử thách:
+              <em>Cướp biển, Sóng dữ, Xoáy nước, Sương mù, Giông bão</em>.
             </p>
 
             <div class="route-stops">
@@ -183,7 +185,9 @@
               <span class="stop-arrow">→</span>
               <span class="stop-chip">3. Alexandria</span>
               <span class="stop-arrow">→</span>
-              <span class="stop-chip">4. Constantinople</span>
+              <span class="stop-chip">4. Athens</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">5. Constantinople</span>
             </div>
 
             <div class="route-cta route-cta--sea">
@@ -197,7 +201,7 @@
           <div class="rule-item"><strong>⚡ Chướng ngại:</strong> Trả lời câu hỏi lịch sử để vượt qua</div>
           <div class="rule-item"><strong>✨ Trả lời đúng:</strong> Chướng ngại tan đi, đi tiếp an toàn</div>
           <div class="rule-item"><strong>📦 Trả lời sai:</strong> Rơi mất một kiện hàng hóa</div>
-          <div class="rule-item"><strong>🏁 Đích đến:</strong> Hoàn thành 4 chặng để cập bến Constantinople</div>
+          <div class="rule-item"><strong>🏁 Đích đến:</strong> Hoàn thành 5 chặng để cập bến Constantinople</div>
         </div>
       </div>
     </section>
@@ -206,7 +210,7 @@
     <section class="overlay quiz-overlay hidden" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="quizQuestion">
       <div class="parchment-panel quiz-card">
         <div class="quiz-header">
-          <div class="quiz-obstacle-pill" id="quizObstacleBadge">⚠️ Chướng ngại 1/4</div>
+          <div class="quiz-obstacle-pill" id="quizObstacleBadge">⚠️ Chướng ngại 1/5</div>
           <div class="quiz-checkpoint-label" id="quizCheckpointLabel">Hướng tới Đôn Hoàng</div>
         </div>
 
@@ -250,7 +254,7 @@
         <div class="summary-stats">
           <div class="stat-box">
             <span class="stat-label">Kết quả đúng</span>
-            <strong class="stat-value" id="statCorrect">0/4</strong>
+            <strong class="stat-value" id="statCorrect">0/5</strong>
           </div>
           <div class="stat-box">
             <span class="stat-label">Tỉ lệ chính xác</span>
@@ -258,7 +262,7 @@
           </div>
           <div class="stat-box">
             <span class="stat-label">Hàng hóa giữ được</span>
-            <strong class="stat-value" id="statCargo">0/4</strong>
+            <strong class="stat-value" id="statCargo">0/5</strong>
           </div>
         </div>
 

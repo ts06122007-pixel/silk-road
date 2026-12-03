@@ -149,15 +149,15 @@ class SilkRoadCanvasEngine {
     if (this.rafId) cancelAnimationFrame(this.rafId);
   }
 
-  reset(routeId) {
+  reset(routeId, startPoint) {
     this.routeId = routeId;
     this.traveler = {
-      x: 90.0,
-      y: 49.0,
+      x: startPoint ? startPoint.x : 90.0,
+      y: startPoint ? startPoint.y : 49.0,
       angle: Math.PI,
       facingLeft: true,
       moving: false,
-      cargoCount: 4,
+      cargoCount: 5,
       mood: 'normal',
       shake: 0
     };
@@ -176,9 +176,10 @@ class SilkRoadCanvasEngine {
     this.screenShake = 0;
   }
 
-  triggerDepart(x, y) {
+  triggerDepart(x, y, startName) {
     this.departEffect = { x, y, t: 0, duration: 1.5 };
-    this.addFloatingText(x, y - 7, 'XUẤT PHÁT TỪ TUYỀN CHÂU!', '#f6d365', '#3b1d0a', 2.0);
+    const title = `XUẤT PHÁT TỪ ${(startName || 'TUYỀN CHÂU').toUpperCase()}!`;
+    this.addFloatingText(x, y - 7, title, '#f6d365', '#3b1d0a', 2.0);
     const p = this.toPx(x, y);
     for (let i = 0; i < 24; i++) {
       const a = (Math.PI * 2 * i) / 24;
@@ -1050,6 +1051,9 @@ class SilkRoadCanvasEngine {
     ctx.scale(s, s);
 
     switch (obs.type) {
+      case 'flood':
+        this.drawFloodObstacle(ctx, obs.t);
+        break;
       case 'sandstorm':
         this.drawSandstorm(ctx, obs.t);
         break;
@@ -1070,6 +1074,9 @@ class SilkRoadCanvasEngine {
         break;
       case 'whirlpool':
         this.drawWhirlpool(ctx, obs.t);
+        break;
+      case 'fog':
+        this.drawSeaFog(ctx, obs.t);
         break;
       case 'storm':
         this.drawSeaStorm(ctx, obs.t);
@@ -1098,6 +1105,74 @@ class SilkRoadCanvasEngine {
     }
 
     ctx.restore();
+  }
+
+  drawFloodObstacle(ctx, t) {
+    // Dòng nước lũ cuộn xoáy nâu-xanh + mưa rào chặn đường sông Quảng Châu -> Tràng An
+    const grad = ctx.createRadialGradient(0, 6, 4, 0, 6, 42);
+    grad.addColorStop(0, 'rgba(42, 118, 152, 0.78)');
+    grad.addColorStop(1, 'rgba(42, 118, 152, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 42, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let layer = 0; layer < 2; layer++) {
+      const yOff = 2 + layer * 8;
+      const phase = t * 8 + layer * 1.8;
+      ctx.strokeStyle = layer === 0 ? '#1b6d96' : '#e6f7ff';
+      ctx.lineWidth = layer === 0 ? 5 : 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let x = -30; x <= 30; x += 5) {
+        const wy = yOff + Math.sin(x * 0.18 + phase) * 5;
+        if (x === -30) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+
+    // Rain streaks
+    ctx.strokeStyle = 'rgba(205, 236, 255, 0.85)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 8; i++) {
+      const rx = -24 + i * 7;
+      const ry = -28 + ((t * 68 + i * 13) % 28);
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 4, ry + 10);
+      ctx.stroke();
+    }
+  }
+
+  drawSeaFog(ctx, t) {
+    // Màn sương mù dày đặc cuộn tròn trên biển Địa Trung Hải (Alexandria -> Athens)
+    const layers = [
+      [-18, -6, 20, 12],
+      [4, -10, 24, 14],
+      [18, 0, 19, 11],
+      [-6, 8, 26, 12],
+      [10, 10, 20, 10]
+    ];
+    layers.forEach(([px, py, rx, ry], i) => {
+      const drift = Math.sin(t * 2.2 + i * 1.3) * 6;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(226, 236, 244, 0.82)' : 'rgba(182, 202, 218, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(px + drift, py, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Subtle swirling mist arcs
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 3; i++) {
+      const y = -8 + i * 10;
+      const xShift = Math.sin(t * 3 + i) * 7;
+      ctx.beginPath();
+      ctx.moveTo(-22 + xShift, y);
+      ctx.quadraticCurveTo(xShift, y - 5, 22 + xShift, y);
+      ctx.stroke();
+    }
   }
 
   drawSandstorm(ctx, t) {

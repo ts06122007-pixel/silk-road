@@ -1,24 +1,16 @@
 /**
- * Dữ liệu Con Đường Tơ Lụa — Tọa độ bám sát bản đồ gốc (0–100% theo X, Y)
- * Xuất phát từ Tuyền Châu -> 4 Checkpoint cho mỗi tuyến (Đường bộ & Đường biển)
- * Ngân hàng 48 câu hỏi lịch sử đa dạng (6 câu/checkpoint) hỗ trợ random không trùng lặp.
+ * Dữ liệu Con Đường Tơ Lụa — Tọa độ bám sát bản đồ mới (1024x571, hệ 0–100% theo X, Y)
+ * - Đường bộ: Xuất phát Quảng Châu -> 5 Checkpoint (Tràng An, Đôn Hoàng, Samarkand, Isfahan, Constantinople)
+ * - Đường biển: Xuất phát Tuyền Châu -> 5 Checkpoint (Eo biển Malacca, Calicut, Alexandria, Athens, Constantinople)
+ * Ngân hàng 60 câu hỏi lịch sử đa dạng (6 câu/checkpoint) hỗ trợ random không trùng lặp.
  */
 
 window.SILK_ROAD_DATA = {
-  startPoint: {
-    id: 'tuyen-chau',
-    name: 'Tuyền Châu',
-    subtitle: 'Điểm xuất phát',
-    x: 90.0,
-    y: 49.0,
-    description:
-      'Thương cảng và đầu mối giao thương sầm uất bậc nhất thời Tống – Nguyên, nơi khởi hành của cả đoàn thương nhân đường bộ lẫn tàu buôn viễn dương.'
-  },
-
   cargoItems: [
     { id: 'silk', name: 'Tơ lụa', icon: '🧵', color: '#c0392b', accent: '#f1c40f' },
     { id: 'porcelain', name: 'Gốm sứ', icon: '🏺', color: '#2980b9', accent: '#ecf0f1' },
-    { id: 'tea', name: 'Trà & Giấy', icon: '🍵', color: '#27ae60', accent: '#d4ac0d' },
+    { id: 'tea', name: 'Trà quý', icon: '🍵', color: '#27ae60', accent: '#d4ac0d' },
+    { id: 'paper', name: 'Giấy & Kinh thư', icon: '📜', color: '#d35400', accent: '#f7dc6f' },
     { id: 'spices', name: 'Gia vị & Ngọc', icon: '✨', color: '#8e44ad', accent: '#f39c12' }
   ],
 
@@ -32,9 +24,122 @@ window.SILK_ROAD_DATA = {
       color: '#a92c25',
       glowColor: 'rgba(169, 44, 37, 0.45)',
       accentColor: '#e6a832',
+      startPoint: {
+        id: 'quang-chau',
+        name: 'Quảng Châu',
+        subtitle: 'Điểm xuất phát',
+        x: 86.2,
+        y: 41.8,
+        description:
+          'Đầu mối giao thương sầm uất miền Nam Trung Hoa, nơi tập kết tơ lụa, trà và gốm sứ để vận chuyển ngược lên kinh đô Tràng An.'
+      },
       summary:
-        'Khởi hành bằng ngựa từ Tuyền Châu, đi qua Tràng An, vượt sa mạc Gobi, thảo nguyên Trung Á và cao nguyên Ba Tư tới Constantinople.',
+        'Khởi hành bằng ngựa từ Quảng Châu qua kinh đô Tràng An, vượt sa mạc Gobi, thảo nguyên Trung Á và cao nguyên Ba Tư tới Constantinople.',
       checkpoints: [
+        {
+          id: 'trang-an',
+          name: 'Tràng An',
+          region: 'Kinh đô phương Đông',
+          x: 82.8,
+          y: 36.2,
+          labelPos: 'bottom',
+          waypoints: [
+            [86.2, 41.8],
+            [85.5, 39.2],
+            [84.4, 37.2],
+            [82.8, 36.2]
+          ],
+          obstacleAt: 0.52,
+          obstacle: {
+            type: 'flood',
+            name: 'Lũ quét & Sông lớn',
+            badge: 'Chướng ngại 1/5',
+            narrative:
+              'Mưa lớn làm nước sông dâng cao cuồn cuộn trên tuyến đường từ Quảng Châu ngược ra kinh đô Tràng An!',
+            clearText: 'Nước lũ rút nhanh, cầu gỗ vững vàng! Đoàn ngựa tiến thẳng vào kinh đô Tràng An.',
+            failText: 'Dòng nước xiết làm trượt chân ngựa, một kiện hàng quý rơi xuống bờ sông!'
+          },
+          questions: [
+            {
+              id: 'land-ta-1',
+              prompt:
+                'Kinh đô Tràng An (nay là Tây An) giữ vai trò quan trọng như thế nào trên Con đường tơ lụa trên bộ?',
+              options: [
+                'Là trung tâm xuất phát phía Đông và đại đô thị hội tụ thương nhân, sứ giả khắp Á – Âu',
+                'Là một hòn đảo nhỏ nằm giữa Ấn Độ Dương',
+                'Là hải cảng nằm bên bờ Địa Trung Hải',
+                'Là pháo đài băng giá ở vùng Bắc Cực'
+              ],
+              correctIndex: 0,
+              fact: 'Tràng An từng là kinh đô huy hoàng của nhiều triều đại lớn như Hán và Đường, với hai khu chợ Đông – Tây tấp nập thương nhân từ khắp Trung Á và Ba Tư.'
+            },
+            {
+              id: 'land-ta-2',
+              prompt:
+                'Hàng hóa từ miền Nam Trung Hoa như Quảng Châu khi tập kết về Tràng An để đưa sang phương Tây chủ yếu gồm những mặt hàng nổi tiếng nào?',
+              options: [
+                'Tơ lụa, gốm sứ, trà và đồ sơn mài tinh xảo',
+                'Ô tô điện và máy bay phản lực',
+                'Lông thú Bắc Cực và dầu cá voi',
+                'Ngô, khoai tây và ca cao châu Mỹ'
+              ],
+              correctIndex: 0,
+              fact: 'Sự kết nối nội địa giữa các trung tâm sản xuất miền Nam như Quảng Châu với kinh đô Tràng An đã cung cấp nguồn hàng khổng lồ cho toàn tuyến Con đường tơ lụa.'
+            },
+            {
+              id: 'land-ta-3',
+              prompt:
+                'Vào thời nhà Đường, vì sao Quảng Châu và Tràng An đều có rất đông thương nhân Ả Rập, Ba Tư và Trung Á sinh sống, buôn bán?',
+              options: [
+                'Nhà Đường thi hành chính sách mở cửa giao thương và bảo trợ các thương điếm quốc tế',
+                'Vì châu Âu lúc đó bị chìm hoàn toàn dưới nước biển',
+                'Vì luật pháp cấm người bản địa tham gia buôn bán',
+                'Vì chỉ có hai thành phố này mới có nước ngọt'
+              ],
+              correctIndex: 0,
+              fact: 'Thời Đường là giai đoạn hoàng kim của Con đường tơ lụa; cả Quảng Châu lẫn Tràng An đều là những đô thị quốc tế đa văn hóa, đa tôn giáo bậc nhất thế giới.'
+            },
+            {
+              id: 'land-ta-4',
+              prompt:
+                'Quảng Châu (miền Nam Trung Hoa) có vị trí đặc biệt gì trong toàn bộ mạng lưới Con đường tơ lụa?',
+              options: [
+                'Là điểm kết nối quan trọng giữa tuyến đường bộ nội địa lên Tràng An với thương mại đường biển',
+                'Nằm ngay giữa sa mạc Sahara ở châu Phi',
+                'Là thủ đô cổ đại của đế quốc La Mã',
+                'Nằm trên đỉnh dãy núi Himalaya cao nhất thế giới'
+              ],
+              correctIndex: 0,
+              fact: 'Quảng Châu là cửa ngõ giao thương hàng đầu ở phía Nam Trung Hoa, nơi hàng hóa vừa có thể đi đường biển ra thế giới vừa vận chuyển lên phía Bắc tới Tràng An.'
+            },
+            {
+              id: 'land-ta-5',
+              prompt:
+                'Tại kinh đô Tràng An thời nhà Đường, công trình Phật giáo nổi tiếng nào được xây dựng để lưu giữ kinh Phật mà nhà sư Huyền Trang thỉnh từ Ấn Độ về theo Con đường tơ lụa?',
+              options: [
+                'Tháp Đại Nhạn (Đại Nhạn Tháp)',
+                'Đền Taj Mahal',
+                'Tháp nghiêng Pisa',
+                'Kim tự tháp Khufu'
+              ],
+              correctIndex: 0,
+              fact: 'Tháp Đại Nhạn ở Tràng An (Tây An) là biểu tượng rực rỡ của giao lưu văn hóa – tôn giáo trên Con đường tơ lụa, gắn liền với hành trình 17 năm thỉnh kinh của ngài Huyền Trang.'
+            },
+            {
+              id: 'land-ta-6',
+              prompt:
+                'Để vận chuyển hàng hóa nặng và số lượng lớn từ các vùng sản xuất miền Nam lên Tràng An trước khi xuất phát sang Tây Vực, người Trung Hoa cổ đại đã kết hợp đường bộ với mạng lưới nào?',
+              options: [
+                'Hệ thống sông ngòi và kênh đào (như Đại Vận Hà)',
+                'Đường sắt cao tốc chạy điện',
+                'Đường hàng không vận tải',
+                'Tuyến tàu điện ngầm xuyên núi'
+              ],
+              correctIndex: 0,
+              fact: 'Hệ thống giao thông đường bộ kết hợp kênh đào và sông lớn giúp tập kết tơ lụa, trà và gốm sứ về Tràng An nhanh chóng trước khi các đoàn Caravan tiến về phía Tây.'
+            }
+          ]
+        },
         {
           id: 'don-hoang',
           name: 'Đôn Hoàng',
@@ -43,21 +148,19 @@ window.SILK_ROAD_DATA = {
           y: 29.5,
           labelPos: 'bottom',
           waypoints: [
-            [90.0, 49.0],
-            [86.2, 42.0],
-            [85.0, 38.0],
-            [80.5, 34.5],
-            [76.5, 29.8],
+            [82.8, 36.2],
+            [79.5, 34.0],
+            [76.0, 29.8],
             [72.5, 27.5],
             [68.2, 29.5]
           ],
-          obstacleAt: 0.64,
+          obstacleAt: 0.56,
           obstacle: {
             type: 'sandstorm',
             name: 'Bão cát sa mạc',
-            badge: 'Chướng ngại 1/4',
+            badge: 'Chướng ngại 2/5',
             narrative:
-              'Gió sa mạc Gobi cuộn lên dữ dội! Một cơn bão cát mịt mù đang chặn lối đoàn ngựa trước cửa ngõ Đôn Hoàng.',
+              'Gió sa mạc Gobi cuộn lên dữ dội! Một cơn bão cát mịt mù đang chặn lối đoàn ngựa từ Tràng An tiến về Đôn Hoàng.',
             clearText: 'Gió lặng, cát tan! Đoàn thương nhân tiến thẳng vào Đôn Hoàng.',
             failText: 'Cơn bão quá mạnh khiến một kiện hàng văng khỏi lưng ngựa!'
           },
@@ -86,10 +189,10 @@ window.SILK_ROAD_DATA = {
             {
               id: 'land-dh-3',
               prompt:
-                'Kinh đô cổ nào của Trung Quốc (nằm trên tuyến đường từ Tuyền Châu đi Đôn Hoàng) được mệnh danh là điểm khởi đầu phía Đông nổi tiếng của Con đường tơ lụa trên bộ?',
-              options: ['Tràng An (Tây An ngày nay)', 'Thượng Hải', 'Hồng Kông', 'Cáp Nhĩ Tân'],
+                'Hành lang địa lý chiến lược nào dẫn từ Tràng An vượt qua vùng đất khô cằn để tiến thẳng tới ốc đảo Đôn Hoàng?',
+              options: ['Hành lang Hà Tây', 'Eo biển Gibraltar', 'Kênh đào Panama', 'Đồng bằng sông Amazon'],
               correctIndex: 0,
-              fact: 'Tràng An (kinh đô thời Hán và Đường) từng là đô thị phồn hoa bậc nhất thế giới, nơi hội tụ các đoàn thương nhân trước khi tiến vào Hành lang Hà Tây.'
+              fact: 'Hành lang Hà Tây (tỉnh Cam Túc ngày nay) là dải đất hẹp kẹp giữa núi Kỳ Liên và sa mạc Gobi, đóng vai trò yết hầu nối Tràng An với Đôn Hoàng và Tây Vực.'
             },
             {
               id: 'land-dh-4',
@@ -137,7 +240,7 @@ window.SILK_ROAD_DATA = {
           name: 'Samarkand',
           region: 'Viên ngọc xanh Trung Á',
           x: 48.9,
-          y: 27.8,
+          y: 27.2,
           labelPos: 'bottom',
           waypoints: [
             [68.2, 29.5],
@@ -145,13 +248,13 @@ window.SILK_ROAD_DATA = {
             [59.5, 33.5],
             [56.0, 29.0],
             [53.5, 27.2],
-            [48.9, 27.8]
+            [48.9, 27.2]
           ],
           obstacleAt: 0.52,
           obstacle: {
             type: 'bandits',
             name: 'Cướp sa mạc',
-            badge: 'Chướng ngại 2/4',
+            badge: 'Chướng ngại 3/5',
             narrative:
               'Nguy hiểm! Một nhóm cướp sa mạc cưỡi ngựa phóng tới chặn đường đoàn buôn trên hành trình tới Samarkand!',
             clearText: 'Trí tuệ vượt trội! Bọn cướp bị đánh lùi và tháo chạy tán loạn.',
@@ -241,7 +344,7 @@ window.SILK_ROAD_DATA = {
           y: 36.5,
           labelPos: 'top',
           waypoints: [
-            [48.9, 27.8],
+            [48.9, 27.2],
             [46.5, 31.0],
             [45.0, 35.0],
             [42.5, 36.2],
@@ -251,7 +354,7 @@ window.SILK_ROAD_DATA = {
           obstacle: {
             type: 'landslide',
             name: 'Đá lở đèo núi',
-            badge: 'Chướng ngại 3/4',
+            badge: 'Chướng ngại 4/5',
             narrative:
               'Đá từ sườn núi cao nguyên Ba Tư bất ngờ lở xuống, chắn ngang con đường đèo dẫn vào Isfahan!',
             clearText: 'Đường đèo đã được khai thông! Đoàn ngựa an toàn tiến vào Isfahan.',
@@ -308,7 +411,7 @@ window.SILK_ROAD_DATA = {
             {
               id: 'land-is-5',
               prompt:
-                'Vì sao phần lớn thương nhân cổ đại KHÔNG đi một mạch từ Trung Quốc tới châu Âu mà giao dịch qua nhiều chặng như Đôn Hoàng → Samarkand → Isfahan?',
+                'Vì sao phần lớn thương nhân cổ đại KHÔNG đi một mạch từ Trung Quốc tới châu Âu mà giao dịch qua nhiều chặng như Tràng An → Đôn Hoàng → Samarkand → Isfahan?',
               options: [
                 'Tuyến đường quá dài và hiểm trở, hàng hóa được mua đi bán lại qua nhiều thương nhân trung gian',
                 'Vì luật pháp cấm đi quá 10 km mỗi ngày',
@@ -333,21 +436,21 @@ window.SILK_ROAD_DATA = {
           name: 'Constantinople',
           region: 'Cửa ngõ nối liền Á – Âu',
           x: 17.5,
-          y: 25.0,
+          y: 24.5,
           labelPos: 'bottom',
           waypoints: [
             [39.5, 36.5],
             [35.5, 35.2],
             [32.0, 31.2],
             [27.5, 29.5],
-            [22.5, 28.5],
-            [17.5, 25.0]
+            [22.5, 28.0],
+            [17.5, 24.5]
           ],
           obstacleAt: 0.54,
           obstacle: {
             type: 'fire',
             name: 'Hỏa hoạn biên ải',
-            badge: 'Chướng ngại 4/4',
+            badge: 'Chướng ngại 5/5',
             narrative:
               'Lửa cháy bùng lên dữ dội cùng khói bụi mù mịt trên tuyến biên ải cuối cùng trước cổng thành Constantinople!',
             clearText: 'Ngọn lửa đã tắt dần! Cổng thành Constantinople mở rộng chào đón đoàn buôn.',
@@ -436,8 +539,17 @@ window.SILK_ROAD_DATA = {
       color: '#1c5d7d',
       glowColor: 'rgba(28, 93, 125, 0.48)',
       accentColor: '#38a3d1',
+      startPoint: {
+        id: 'tuyen-chau',
+        name: 'Tuyền Châu',
+        subtitle: 'Điểm xuất phát',
+        x: 90.0,
+        y: 49.0,
+        description:
+          'Thương cảng viễn dương sầm uất bậc nhất thời Tống – Nguyên, nơi khởi hành của hàng trăm thuyền buồm chở tơ lụa và gốm sứ ra Ấn Độ Dương.'
+      },
       summary:
-        'Giương buồm ra khơi từ cảng Tuyền Châu, vượt Eo biển Malacca, băng qua Ấn Độ Dương tới Calicut, ngược Biển Đỏ qua Alexandria và cập bến Constantinople.',
+        'Giương buồm ra khơi từ cảng Tuyền Châu, vượt Eo biển Malacca, băng qua Ấn Độ Dương tới Calicut, qua Alexandria, Athens và cập bến Constantinople.',
       checkpoints: [
         {
           id: 'malacca',
@@ -459,7 +571,7 @@ window.SILK_ROAD_DATA = {
           obstacle: {
             type: 'pirates',
             name: 'Cướp biển Malacca',
-            badge: 'Chướng ngại 1/4',
+            badge: 'Chướng ngại 1/5',
             narrative:
               'Báo động! Tàu cướp biển treo cờ đen bất ngờ xuất hiện áp sát mũi tàu khi thuyền tiến gần Eo biển Malacca!',
             clearText: 'Chiến thuật khôn ngoan! Tàu cướp biển phải quay đầu rút lui vào màn sương.',
@@ -555,7 +667,7 @@ window.SILK_ROAD_DATA = {
           obstacle: {
             type: 'waves',
             name: 'Sóng biển dữ dội',
-            badge: 'Chướng ngại 2/4',
+            badge: 'Chướng ngại 2/5',
             narrative:
               'Bão Ấn Độ Dương ập tới! Những con sóng khổng lồ tung bọt trắng xóa đe dọa nhấn chìm con tàu trước khi đến Calicut!',
             clearText: 'Sóng yên biển lặng! Cánh buồm căng gió đưa tàu cập cảng Calicut an toàn.',
@@ -636,25 +748,23 @@ window.SILK_ROAD_DATA = {
           id: 'alexandria',
           name: 'Alexandria',
           region: 'Hải cảng huyền thoại Ai Cập',
-          x: 20.8,
-          y: 44.6,
-          labelPos: 'right',
+          x: 30.5,
+          y: 73.2,
+          labelPos: 'top',
           waypoints: [
             [58.0, 77.2],
             [50.0, 75.5],
             [42.5, 72.5],
             [36.0, 71.0],
-            [30.5, 73.2],
-            [26.2, 61.0],
-            [20.8, 44.6]
+            [30.5, 73.2]
           ],
-          obstacleAt: 0.46,
+          obstacleAt: 0.54,
           obstacle: {
             type: 'whirlpool',
             name: 'Xoáy nước & Đá ngầm',
-            badge: 'Chướng ngại 3/4',
+            badge: 'Chướng ngại 3/5',
             narrative:
-              'Cảnh giác! Dòng nước xiết tạo thành xoáy nước lớn cạnh bãi đá ngầm trên đường tiến vào Biển Đỏ hướng tới Alexandria!',
+              'Cảnh giác! Dòng nước xiết tạo thành xoáy nước lớn cạnh bãi đá ngầm trên Biển Ả Rập hướng tới Alexandria!',
             clearText: 'Thuyền trưởng bẻ lái chuẩn xác! Xoáy nước tan biến phía sau đuôi tàu.',
             failText: 'Con tàu va nhẹ vào rìa đá ngầm, làm rơi một kiện hàng xuống biển sâu!'
           },
@@ -696,12 +806,12 @@ window.SILK_ROAD_DATA = {
                 'Vạn Lý Trường Thành'
               ],
               correctIndex: 0,
-              fact: 'Hải đăng Alexandria cao hơn 100 mét với hệ thống gương phản chiếu ánh lửa giúp tàu thuyền ngoài khơi Địa Trung Hải nhận diện cảng từ khoảng cách hàng chục kilômét.'
+              fact: 'Hải đăng Alexandria cao hơn 100 mét với hệ thống gương phản chiếu ánh lửa giúp tàu thuyền ngoài khơi nhận diện cảng từ khoảng cách hàng chục kilômét.'
             },
             {
               id: 'sea-al-4',
               prompt:
-                'Vùng biển hẹp nào nằm giữa bán đảo Ả Rập và Đông Bắc châu Phi giúp tàu buôn từ Ấn Độ Dương tiến sâu tới gần Ai Cập và Alexandria?',
+                'Vùng biển hẹp nào nằm giữa bán đảo Ả Rập và Đông Bắc châu Phi giúp tàu buôn từ Ấn Độ Dương tiến sâu tới khu vực Ai Cập?',
               options: ['Biển Đỏ', 'Biển Baltic', 'Biển Bắc', 'Biển Nhật Bản'],
               correctIndex: 0,
               fact: 'Biển Đỏ là tuyến đường thủy huyết mạch nối Ấn Độ Dương tiến sát tới sông Nile và Địa Trung Hải (sau này là nơi đào Kênh đào Suez).'
@@ -735,29 +845,124 @@ window.SILK_ROAD_DATA = {
           ]
         },
         {
+          id: 'athens',
+          name: 'Athens',
+          region: 'Cửa ngõ Địa Trung Hải',
+          x: 20.8,
+          y: 44.0,
+          labelPos: 'right',
+          waypoints: [
+            [30.5, 73.2],
+            [28.0, 65.0],
+            [24.8, 55.0],
+            [22.2, 48.0],
+            [20.8, 44.0]
+          ],
+          obstacleAt: 0.52,
+          obstacle: {
+            type: 'fog',
+            name: 'Sương mù dày đặc',
+            badge: 'Chướng ngại 4/5',
+            narrative:
+              'Màn sương mù trắng xóa phủ kín vùng biển từ Biển Đỏ lên Địa Trung Hải khiến thủy thủ khó nhận ra hướng tới Athens!',
+            clearText: 'La bàn chỉ hướng chuẩn xác! Sương mù tan dần hiện ra bờ biển Athens rực nắng.',
+            failText: 'Tàu phải bẻ lái gấp trong màn sương khiến một kiện hàng rơi xuống sóng biển!'
+          },
+          questions: [
+            {
+              id: 'sea-at-1',
+              prompt:
+                'Thành phố cổ Athens nằm ở quốc gia nào và thuộc vùng biển giao thương nhộn nhịp nào của châu Âu?',
+              options: [
+                'Hy Lạp — vùng biển Địa Trung Hải (biển Aegean)',
+                'Thụy Điển — biển Baltic',
+                'Bồ Đào Nha — Bắc Băng Dương',
+                'Nhật Bản — Thái Bình Dương'
+              ],
+              correctIndex: 0,
+              fact: 'Athens và cảng Piraeus của Hy Lạp là một trong những trung tâm hàng hải và văn hóa cổ kính nhất khu vực Đông Địa Trung Hải.'
+            },
+            {
+              id: 'sea-at-2',
+              prompt:
+                'Những mặt hàng đặc trưng nào của vùng Hy Lạp – Địa Trung Hải thường được trao đổi lại với tơ lụa và gia vị phương Đông?',
+              options: [
+                'Dầu ô-liu, rượu vang, đồ thủy tinh, bạc và đồ đồng nghệ thuật',
+                'Trà Ô Long và gốm men xanh',
+                'Ngà voi Nam Phi và hồ tiêu Ấn Độ',
+                'Cao su và cà phê Nam Mỹ'
+              ],
+              correctIndex: 0,
+              fact: 'Dầu ô-liu, rượu vang và đồ thủ công Địa Trung Hải là nguồn hàng trao đổi giá trị giúp cán cân thương mại Đông – Tây vận hành suốt hàng thế kỷ.'
+            },
+            {
+              id: 'sea-at-3',
+              prompt:
+                'Vùng biển nào nối liền khu vực Ai Cập (Alexandria) với Hy Lạp (Athens) và các hải cảng châu Âu?',
+              options: ['Biển Địa Trung Hải', 'Biển Caspi', 'Biển Bering', 'Vịnh Hudson'],
+              correctIndex: 0,
+              fact: 'Địa Trung Hải được ví như "hồ giao thương" của phương Tây cổ – trung đại, nơi hàng hóa phương Đông tỏa đi khắp châu Âu.'
+            },
+            {
+              id: 'sea-at-4',
+              prompt:
+                'Trên hải trình qua khu vực Địa Trung Hải cổ đại, kỹ năng nào giúp các thủy thủ định vị tàu vào ban đêm trước khi có thiết bị hiện đại?',
+              options: [
+                'Quan sát vị trí các chòm sao kết hợp hải đồ và la bàn',
+                'Dùng sóng vệ tinh và ra-đa hồng ngoại',
+                'Bơi xuống đáy biển đo nhiệt độ',
+                'Nghe đài phát thanh dự báo thời tiết'
+              ],
+              correctIndex: 0,
+              fact: 'Sự kết hợp giữa thiên văn hàng hải (như thước đo độ cao sao Astrolabe của Ả Rập – Hy Lạp) với la bàn Trung Hoa đã giúp tàu vượt biển xa an toàn.'
+            },
+            {
+              id: 'sea-at-5',
+              prompt:
+                'Nhờ giao lưu trên Con đường tơ lụa nối liền phương Đông với thế giới Địa Trung Hải (Hy Lạp – La Mã), nghệ thuật điêu khắc Phật giáo ở Ấn Độ và Trung Á đã có sự pha trộn độc đáo nào?',
+              options: [
+                'Nghệ thuật Gandhara kết hợp phong cách tạo hình Hy Lạp cổ đại với hình tượng Đức Phật',
+                'Tất cả tượng Phật đều được đúc bằng băng tuyết',
+                'Không có bất kỳ sự giao lưu nghệ thuật nào giữa Đông và Tây',
+                'Các đền chùa ở châu Á đều đổi sang xây bằng kính cường lực'
+              ],
+              correctIndex: 0,
+              fact: 'Phong cách nghệ thuật Gandhara là minh chứng tuyệt đẹp cho sự giao thoa văn hóa Hy Lạp – Ấn Độ – Trung Hoa dọc Con đường tơ lụa.'
+            },
+            {
+              id: 'sea-at-6',
+              prompt:
+                'Những thành bang thương mại nào ở khu vực Địa Trung Hải (gần tuyến Athens – Constantinople) đã trở nên giàu có nhờ phân phối hàng phương Đông vào châu Âu?',
+              options: ['Venice và Genoa', 'Oslo và Stockholm', 'Dublin và Belfast', 'Reykjavik và Helsinki'],
+              correctIndex: 0,
+              fact: 'Sự thịnh vượng của Venice và Genoa từ thương mại Địa Trung Hải đã cung cấp nguồn lực tài chính dồi dào cho phong trào Văn hóa Phục hưng châu Âu.'
+            }
+          ]
+        },
+        {
           id: 'constantinople',
           name: 'Constantinople',
           region: 'Cửa ngõ nối liền Á – Âu',
           x: 17.5,
-          y: 25.0,
+          y: 24.5,
           labelPos: 'bottom',
           waypoints: [
-            [20.8, 44.6],
-            [21.2, 40.5],
-            [16.5, 37.0],
-            [12.0, 34.0],
+            [20.8, 44.0],
+            [21.2, 40.2],
+            [16.5, 36.8],
+            [12.0, 33.8],
             [10.5, 27.5],
-            [14.5, 25.5],
-            [17.5, 25.0]
+            [14.5, 25.2],
+            [17.5, 24.5]
           ],
           obstacleAt: 0.5,
           obstacle: {
             type: 'storm',
             name: 'Giông bão Địa Trung Hải',
-            badge: 'Chướng ngại 4/4',
+            badge: 'Chướng ngại 5/5',
             narrative:
-              'Sương mù dày đặc cùng sấm sét gầm vang trên Địa Trung Hải! Chướng ngại cuối cùng trước bến cảng Constantinople!',
-            clearText: 'Mây mù tan biến, ánh nắng rực rỡ chiếu sáng bến cảng Constantinople!',
+              'Sấm sét gầm vang và gió xoáy nổi lên dữ dội trên biển Aegean! Chướng ngại cuối cùng trước bến cảng Constantinople!',
+            clearText: 'Mây giông tan biến, ánh nắng rực rỡ chiếu sáng bến cảng Constantinople!',
             failText: 'Gió giật mạnh làm đứt dây chằng, một kiện hàng rơi xuống làn nước!'
           },
           questions: [
@@ -790,14 +995,6 @@ window.SILK_ROAD_DATA = {
             {
               id: 'sea-cp-3',
               prompt:
-                'Vùng biển nào nối liền cảng Alexandria (Ai Cập) với khu vực Nam Âu và tuyến đường tiến lên Constantinople?',
-              options: ['Biển Địa Trung Hải', 'Biển Caspi', 'Biển Bering', 'Vịnh Hudson'],
-              correctIndex: 0,
-              fact: 'Địa Trung Hải là trung tâm giao thương sầm uất giữa các cảng Ai Cập, Byzantine và các thành bang thương mại Ý như Venice, Genoa.'
-            },
-            {
-              id: 'sea-cp-4',
-              prompt:
                 'Thiết kế kỹ thuật tiên tiến nào trên thuyền buồm cổ Trung Hoa giúp con tàu khó bị chìm ngay cả khi một phần thân tàu bị va đá ngầm?',
               options: [
                 'Hệ thống khoang kín nước tách biệt trong thân tàu',
@@ -809,7 +1006,7 @@ window.SILK_ROAD_DATA = {
               fact: 'Phát minh khoang kín nước từ thời Tống giúp thuyền viễn dương an toàn vượt đại dương, sau này được ngành đóng tàu phương Tây học hỏi và ứng dụng rộng rãi.'
             },
             {
-              id: 'sea-cp-5',
+              id: 'sea-cp-4',
               prompt:
                 'Từ thế kỷ XI–XV, vì sao vai trò của Con đường tơ lụa trên biển ngày càng lấn át tuyến đường bộ?',
               options: [
@@ -822,12 +1019,30 @@ window.SILK_ROAD_DATA = {
               fact: 'Sự tiến bộ của kỹ thuật hàng hải cùng tình hình bất ổn chính trị trên lục địa Á – Âu đã khiến thương mại đường biển bùng nổ mạnh mẽ.'
             },
             {
+              id: 'sea-cp-5',
+              prompt:
+                'Tàu buồm đi từ Địa Trung Hải (Athens) lên Constantinople phải đi qua hai eo biển chiến lược nào nối sang Biển Đen?',
+              options: [
+                'Eo biển Dardanelles và eo biển Bosphorus',
+                'Eo biển Malacca và eo biển Sunda',
+                'Eo biển Bering và eo biển Magellan',
+                'Kênh đào Panama và vịnh Mexico'
+              ],
+              correctIndex: 0,
+              fact: 'Constantinople án ngữ ngay eo biển Bosphorus — cửa ngõ hàng hải độc đạo nối Địa Trung Hải với Biển Đen và là điểm hội tụ của cả hai nhánh Con đường tơ lụa.'
+            },
+            {
               id: 'sea-cp-6',
               prompt:
-                'Những thành bang thương mại nào ở bán đảo Ý đã trở nên vô cùng giàu có nhờ kết nối trực tiếp với Alexandria và Constantinople để phân phối hàng phương Đông vào châu Âu?',
-              options: ['Venice và Genoa', 'Madrid và Lisbon', 'Oslo và Stockholm', 'Dublin và Belfast'],
+                'Bến cảng tự nhiên cực kỳ an toàn tại Constantinople nơi neo đậu hàng trăm tàu buồm thương mại từ Địa Trung Hải được gọi là gì?',
+              options: [
+                'Vịnh Sừng Vàng (Golden Horn)',
+                'Vịnh Hạ Long',
+                'Vịnh Bengal',
+                'Vịnh Ba Tư'
+              ],
               correctIndex: 0,
-              fact: 'Sự thịnh vượng của Venice, Genoa và Florence từ thương mại Địa Trung Hải đã cung cấp nguồn lực tài chính dồi dào cho phong trào Văn hóa Phục hưng châu Âu.'
+              fact: 'Vịnh Sừng Vàng có làn nước êm và từng được bảo vệ bằng sợi xích sắt khổng lồ giăng ngang cửa vịnh, biến Constantinople thành thương cảng bất khả xâm phạm suốt nhiều thế kỷ.'
             }
           ]
         }

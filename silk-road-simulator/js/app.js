@@ -9,6 +9,7 @@
   const audio = new window.SilkRoadAudio();
 
   const OBSTACLE_ICONS = {
+    flood: '🌊',
     sandstorm: '🌪️',
     bandits: '⚔️',
     landslide: '🪨',
@@ -16,6 +17,7 @@
     pirates: '🏴‍☠️',
     waves: '🌊',
     whirlpool: '🌀',
+    fog: '🌫️',
     storm: '⛈️'
   };
 
@@ -120,8 +122,15 @@
     engine.traveler.cargoCount = DATA.cargoItems.length - state.cargoLostIndices.size;
   }
 
+  function getTotalSteps() {
+    if (state.routeId && DATA.routes[state.routeId]) {
+      return DATA.routes[state.routeId].checkpoints.length;
+    }
+    return DATA.cargoItems.length;
+  }
+
   function renderScoreHUD() {
-    el.scoreText.textContent = `${state.correctCount}/4`;
+    el.scoreText.textContent = `${state.correctCount}/${getTotalSteps()}`;
   }
 
   function renderStepperHUD() {
@@ -129,10 +138,10 @@
     if (!state.routeId) return;
     const route = DATA.routes[state.routeId];
 
-    // Start node: Tuyền Châu
+    // Start node (Quảng Châu cho đường bộ, Tuyền Châu cho đường biển)
     const startNode = document.createElement('div');
     startNode.className = 'step-node is-start';
-    startNode.innerHTML = `<span class="step-dot"></span><span>Tuyền Châu</span>`;
+    startNode.innerHTML = `<span class="step-dot"></span><span>${route.startPoint.name}</span>`;
     el.checkpointStepper.appendChild(startNode);
 
     route.checkpoints.forEach((cp, idx) => {
@@ -203,12 +212,12 @@
     progressPath.setAttribute('stroke-linejoin', 'round');
     el.svgRouteLayer.appendChild(progressPath);
 
-    // Start Marker: Tuyền Châu
+    // Start Marker
     const startPin = document.createElement('div');
     startPin.className = 'map-pin is-start';
-    startPin.style.left = `${DATA.startPoint.x}%`;
-    startPin.style.top = `${DATA.startPoint.y}%`;
-    startPin.innerHTML = `<div class="pin-circle">★</div><div class="pin-tag">Xuất phát: Tuyền Châu</div>`;
+    startPin.style.left = `${route.startPoint.x}%`;
+    startPin.style.top = `${route.startPoint.y}%`;
+    startPin.innerHTML = `<div class="pin-circle">★</div><div class="pin-tag">Xuất phát: ${route.startPoint.name}</div>`;
     el.mapMarkers.appendChild(startPin);
 
     // 4 Checkpoint Markers
@@ -346,20 +355,20 @@
     el.routePillIcon.textContent = route.vehicleIcon;
     el.routePillLabel.textContent = `${route.name} (${route.vehicleName})`;
 
-    engine.reset(routeId);
+    engine.reset(routeId, route.startPoint);
     renderCargoHUD();
     renderScoreHUD();
     renderStepperHUD();
     renderMapOverlay();
 
-    // Departure animation from Tuyền Châu
+    // Departure animation from route start point
     audio.playDepart(routeId);
-    engine.triggerDepart(DATA.startPoint.x, DATA.startPoint.y);
+    engine.triggerDepart(route.startPoint.x, route.startPoint.y, route.startPoint.name);
     setNarration(
       'Xuất phát',
       routeId === 'land'
-        ? 'Đoàn thương nhân cưỡi ngựa chất đầy tơ lụa, gốm sứ khởi hành từ Tuyền Châu, vượt qua Tràng An hướng về Đôn Hoàng!'
-        : 'Thuyền buồm thương mại giương cao cánh buồm rời cảng Tuyền Châu, rẽ sóng hướng về Eo biển Malacca!',
+        ? `Đoàn thương nhân cưỡi ngựa chất đầy tơ lụa, gốm sứ khởi hành từ ${route.startPoint.name} hướng về kinh đô ${route.checkpoints[0].name}!`
+        : `Thuyền buồm thương mại giương cao cánh buồm rời cảng ${route.startPoint.name}, rẽ sóng hướng về ${route.checkpoints[0].name}!`,
       'normal'
     );
 
@@ -371,6 +380,7 @@
     if (sid !== state.sessionId) return;
     const route = DATA.routes[state.routeId];
     const cp = route.checkpoints[legIndex];
+    const total = route.checkpoints.length;
 
     state.currentLegIndex = legIndex;
     state.phase = 'TRAVELING';
@@ -378,14 +388,15 @@
     renderStepperHUD();
     updateMarkerStates();
 
-    const prevName = legIndex === 0 ? DATA.startPoint.name : route.checkpoints[legIndex - 1].name;
+    const prevName = legIndex === 0 ? route.startPoint.name : route.checkpoints[legIndex - 1].name;
     setNarration(
-      `Chặng ${legIndex + 1}/4`,
+      `Chặng ${legIndex + 1}/${total}`,
       `${route.vehicleName} đang di chuyển từ ${prevName} tiến về điểm mốc ${cp.name} (${cp.region})...`
     );
 
-    // Travel from start of segment to obstacle point
-    const travelToObstacleMs = legIndex === 0 ? 2500 : 2100;
+    // Travel from start of segment to obstacle point (tự điều chỉnh tốc độ theo độ dài chặng)
+    const segLen = state.splines[legIndex].totalLen || 20;
+    const travelToObstacleMs = Math.max(1350, Math.min(2500, Math.round(segLen * 72)));
     const ok = await animateSegment(legIndex, 0, cp.obstacleAt, travelToObstacleMs, sid);
     if (!ok) return;
 
@@ -591,7 +602,7 @@
     if (sid !== state.sessionId) return;
     state.phase = 'ENDING';
 
-    const total = 4;
+    const total = getTotalSteps();
     const percent = Math.round((state.correctCount / total) * 100);
     const isCelebrate = percent >= 50; // Dưới 50% -> Buồn, ngược lại (>= 50%) -> Ăn mừng!
 
@@ -687,6 +698,7 @@
   }
 
   function showSummaryModal(isCelebrate, percent) {
+    const total = getTotalSteps();
     const cargoRemaining = DATA.cargoItems.length - state.cargoLostIndices.size;
     el.summaryCard.classList.toggle('is-sad', !isCelebrate);
     el.summaryMascot.innerHTML = buildMascotSVG(isCelebrate);
@@ -698,9 +710,9 @@
 
     if (isCelebrate) {
       el.summaryTitle.textContent =
-        state.correctCount === 4
+        state.correctCount === total
           ? 'Đại Thương Gia Huyền Thoại!'
-          : state.correctCount === 3
+          : state.correctCount >= total - 1
             ? 'Nhà Thám Hiểm Xuất Sắc!'
             : 'Thương Nhân Kiên Cường!';
       el.summarySubtitle.textContent =
@@ -711,9 +723,9 @@
         'Nhiều kiện hàng quý đã bị đánh rơi dọc đường khiến đoàn thương nhân vô cùng tiếc nuối. Hãy ôn lại kiến thức lịch sử và thử chinh phục lại nhé!';
     }
 
-    el.statCorrect.textContent = `${state.correctCount}/4`;
+    el.statCorrect.textContent = `${state.correctCount}/${total}`;
     el.statPercent.textContent = `${percent}%`;
-    el.statCargo.textContent = `${cargoRemaining}/4`;
+    el.statCargo.textContent = `${cargoRemaining}/${DATA.cargoItems.length}`;
 
     el.summaryLog.innerHTML = '';
     state.results.forEach((res, idx) => {
@@ -737,7 +749,7 @@
     state.sessionId += 1;
     state.phase = 'MENU';
     state.routeId = null;
-    engine.reset('land');
+    engine.reset('land', DATA.routes.land.startPoint);
     el.svgRouteLayer.innerHTML = '';
     el.mapMarkers.innerHTML = '';
     el.checkpointStepper.innerHTML = '';
@@ -754,7 +766,7 @@
     el.menuOverlay.classList.remove('hidden');
     setNarration(
       'Hành trình',
-      'Chọn Con đường bộ (đi ngựa) hoặc Con đường biển (đi tàu) để bắt đầu hành trình từ Tuyền Châu.'
+      'Chọn Con đường bộ (đi ngựa từ Quảng Châu) hoặc Con đường biển (đi tàu từ Tuyền Châu) để bắt đầu hành trình.'
     );
   }
 
