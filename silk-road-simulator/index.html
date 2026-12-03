@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng Con Đường Tơ Lụa — Đường Bộ &amp; Đường Biển</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP HUD BAR ==================== -->
+    <header class="hud-bar" id="hudBar">
+      <div class="hud-left">
+        <button class="btn-icon" id="btnBackMenu" title="Quay về Menu chọn tuyến đường">
+          <span aria-hidden="true">☰</span>
+          <span>Menu</span>
+        </button>
+        <div class="route-pill" id="routePill">
+          <span class="route-pill-icon" id="routePillIcon">🧭</span>
+          <span id="routePillLabel">Chọn tuyến đường</span>
+        </div>
+      </div>
+
+      <div class="hud-stepper" id="checkpointStepper" aria-label="Tiến trình hành trình">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <div class="hud-right">
+        <div class="cargo-tray" id="cargoTray" title="Hàng hóa mang theo (trả lời sai sẽ bị rơi đồ)">
+          <span class="tray-label">Hàng hóa:</span>
+          <div class="cargo-slots" id="cargoSlots"></div>
+        </div>
+        <div class="score-badge" id="scoreBadge" title="Số câu trả lời đúng">
+          <span>✓</span>
+          <strong id="scoreText">0/4</strong>
+        </div>
+        <button class="btn-icon btn-sound" id="btnSound" title="Bật/Tắt âm thanh" aria-pressed="true">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN MAP STAGE ==================== -->
+    <main class="stage-wrapper">
+      <div class="map-frame" id="mapFrame">
+        <img
+          src="assets/silk-road-map.jpg"
+          alt="Bản đồ Mạng lưới Con Đường Tơ Lụa: Đường bộ và Đường biển"
+          class="map-image"
+          id="mapImage"
+          draggable="false"
+        />
+
+        <!-- SVG Route & Checkpoint Overlay (0-100 coordinate space) -->
+        <svg
+          class="map-svg"
+          id="mapSvg"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <g id="svgRouteLayer"></g>
+        </svg>
+
+        <!-- HTML Markers Overlay (keeps text/circles crisp without aspect distortion) -->
+        <div class="map-markers" id="mapMarkers"></div>
+
+        <!-- 60FPS HTML5 Canvas for Horse, Ship, Obstacles, Drops & Endings -->
+        <canvas class="map-canvas" id="mapCanvas"></canvas>
+
+        <!-- Floating button to restore Ending Summary if hidden -->
+        <button class="btn-restore-summary hidden" id="btnRestoreSummary">
+          📜 Xem bảng tổng kết
+        </button>
+      </div>
+
+      <!-- Live Narrative Footer -->
+      <div class="narration-bar" id="narrationBar">
+        <span class="narration-badge" id="narrationBadge">Hành trình</span>
+        <p class="narration-text" id="narrationText">
+          Chào mừng đến với Mô phỏng Con Đường Tơ Lụa! Hãy chọn tuyến đường bộ hoặc đường biển để bắt đầu từ Tuyền Châu.
+        </p>
+      </div>
+    </main>
+
+    <!-- ==================== START MENU OVERLAY ==================== -->
+    <section class="overlay menu-overlay" id="menuOverlay" aria-label="Menu chọn tuyến đường">
+      <div class="parchment-panel menu-card">
+        <div class="menu-header">
+          <div class="compass-emblem" aria-hidden="true">🧭</div>
+          <p class="menu-eyebrow">MÔ PHỎNG LỊCH SỬ TƯƠNG TÁC</p>
+          <h1 class="menu-title">CON ĐƯỜNG TƠ LỤA</h1>
+          <p class="menu-subtitle">
+            Khởi hành từ thương cảng <strong>Tuyền Châu</strong>, vượt qua <strong>4 điểm mốc lịch sử</strong>
+            cùng những chướng ngại vật đầy kịch tính để tiến tới <strong>Constantinople</strong>!
+          </p>
+        </div>
+
+        <div class="route-grid">
+          <!-- CARD 1: ĐƯỜNG BỘ -->
+          <article class="route-card route-card--land" id="cardLand" role="button" tabindex="0">
+            <div class="route-card-top">
+              <div class="route-art route-art--land" aria-hidden="true">
+                <svg viewBox="0 0 80 56" width="76" height="52">
+                  <!-- Vintage stylized horse & rider silhouette -->
+                  <circle cx="40" cy="28" r="26" fill="rgba(169,44,37,0.12)" />
+                  <path d="M22 39 L26 28 L34 25 L48 25 L55 30 L58 39" fill="none" stroke="#8b3a1e" stroke-width="3.2" stroke-linecap="round"/>
+                  <ellipse cx="40" cy="28" rx="13" ry="6.5" fill="#8b4a24"/>
+                  <path d="M28 26 L21 17 L26 15 L33 24 Z" fill="#8b4a24"/>
+                  <ellipse cx="19" cy="18" rx="5" ry="2.8" fill="#8b4a24"/>
+                  <rect x="35" y="21" width="11" height="6" rx="2" fill="#b92b27" stroke="#f5c542" stroke-width="1.2"/>
+                  <circle cx="40" cy="14" r="3.6" fill="#f5cba7"/>
+                  <ellipse cx="40" cy="11" rx="5.2" ry="2" fill="#a92c25"/>
+                  <path d="M52 26 Q60 28 58 35" fill="none" stroke="#4a230e" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span class="route-tag route-tag--land">Đi bằng ngựa 🐎</span>
+                <h2 class="route-card-title">Con đường bộ</h2>
+              </div>
+            </div>
+
+            <p class="route-card-desc">
+              Vượt sa mạc Gobi, thảo nguyên Trung Á và cao nguyên Ba Tư với các thử thách:
+              <em>Bão cát, Cướp sa mạc, Đá lở, Hỏa hoạn</em>.
+            </p>
+
+            <div class="route-stops">
+              <span class="stop-chip stop-chip--start">Tuyền Châu</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">1. Đôn Hoàng</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">2. Samarkand</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">3. Isfahan</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">4. Constantinople</span>
+            </div>
+
+            <div class="route-cta route-cta--land">
+              <span>Khởi hành Đường bộ</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </article>
+
+          <!-- CARD 2: ĐƯỜNG BIỂN -->
+          <article class="route-card route-card--sea" id="cardSea" role="button" tabindex="0">
+            <div class="route-card-top">
+              <div class="route-art route-art--sea" aria-hidden="true">
+                <svg viewBox="0 0 80 56" width="76" height="52">
+                  <circle cx="40" cy="28" r="26" fill="rgba(28,93,125,0.12)" />
+                  <line x1="38" y1="36" x2="38" y2="10" stroke="#4e2c15" stroke-width="2.4"/>
+                  <path d="M38 12 Q22 21 26 34 L42 34 Q40 22 38 12 Z" fill="#f7ead0" stroke="#8c5327" stroke-width="1.4"/>
+                  <path d="M47 18 Q41 25 42 34 L53 34 Z" fill="#e8c48d" stroke="#8c5327" stroke-width="1.2"/>
+                  <polygon points="38,10 47,12 38,14" fill="#c0392b"/>
+                  <path d="M18 35 L60 35 L54 44 L25 44 Z" fill="#6d391a" stroke="#3b1c0a" stroke-width="1.4"/>
+                  <path d="M16 45 Q28 48 40 45 Q52 42 64 45" fill="none" stroke="#1c5d7d" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span class="route-tag route-tag--sea">Đi bằng tàu buồm ⛵</span>
+                <h2 class="route-card-title">Con đường biển</h2>
+              </div>
+            </div>
+
+            <p class="route-card-desc">
+              Ra khơi qua Biển Đông, Ấn Độ Dương, Biển Đỏ và Địa Trung Hải với các thử thách:
+              <em>Cướp biển, Sóng dữ, Xoáy nước, Giông bão</em>.
+            </p>
+
+            <div class="route-stops">
+              <span class="stop-chip stop-chip--start">Tuyền Châu</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">1. Eo biển Malacca</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">2. Calicut</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">3. Alexandria</span>
+              <span class="stop-arrow">→</span>
+              <span class="stop-chip">4. Constantinople</span>
+            </div>
+
+            <div class="route-cta route-cta--sea">
+              <span>Giương buồm Đường biển</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="menu-rules">
+          <div class="rule-item"><strong>⚡ Chướng ngại:</strong> Trả lời câu hỏi lịch sử để vượt qua</div>
+          <div class="rule-item"><strong>✨ Trả lời đúng:</strong> Chướng ngại tan đi, đi tiếp an toàn</div>
+          <div class="rule-item"><strong>📦 Trả lời sai:</strong> Rơi mất một kiện hàng hóa</div>
+          <div class="rule-item"><strong>🏁 Đích đến:</strong> Hoàn thành 4 chặng để cập bến Constantinople</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== QUIZ MODAL ==================== -->
+    <section class="overlay quiz-overlay hidden" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="quizQuestion">
+      <div class="parchment-panel quiz-card">
+        <div class="quiz-header">
+          <div class="quiz-obstacle-pill" id="quizObstacleBadge">⚠️ Chướng ngại 1/4</div>
+          <div class="quiz-checkpoint-label" id="quizCheckpointLabel">Hướng tới Đôn Hoàng</div>
+        </div>
+
+        <div class="quiz-obstacle-banner">
+          <span class="quiz-obstacle-icon" id="quizObstacleIcon">🌪️</span>
+          <div>
+            <h3 class="quiz-obstacle-title" id="quizObstacleName">Bão cát sa mạc</h3>
+            <p class="quiz-obstacle-sub" id="quizObstacleNarrative"></p>
+          </div>
+        </div>
+
+        <h2 class="quiz-question" id="quizQuestion"></h2>
+
+        <div class="quiz-options" id="quizOptions">
+          <!-- 4 buttons injected by app.js -->
+        </div>
+
+        <div class="quiz-feedback hidden" id="quizFeedback">
+          <div class="feedback-status" id="feedbackStatus"></div>
+          <p class="feedback-fact" id="feedbackFact"></p>
+          <button class="btn-primary" id="btnContinueJourney">
+            Tiếp tục hành trình →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ENDING SUMMARY MODAL ==================== -->
+    <section class="overlay summary-overlay hidden" id="summaryOverlay" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <div class="parchment-panel summary-card" id="summaryCard">
+        <button class="btn-peek-map" id="btnPeekMap" title="Ẩn bảng để xem rõ hoạt ảnh trên bản đồ">
+          🗺️ Xem hoạt ảnh bản đồ
+        </button>
+
+        <div class="summary-mascot" id="summaryMascot" aria-hidden="true"></div>
+
+        <div class="summary-mood-badge" id="summaryMoodBadge">🎉 ĂN MỪNG CHIẾN THẮNG!</div>
+        <h2 class="summary-title" id="summaryTitle">Hành trình hoàn tất!</h2>
+        <p class="summary-subtitle" id="summarySubtitle"></p>
+
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span class="stat-label">Kết quả đúng</span>
+            <strong class="stat-value" id="statCorrect">0/4</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Tỉ lệ chính xác</span>
+            <strong class="stat-value" id="statPercent">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Hàng hóa giữ được</span>
+            <strong class="stat-value" id="statCargo">0/4</strong>
+          </div>
+        </div>
+
+        <div class="summary-log" id="summaryLog"></div>
+
+        <div class="summary-actions">
+          <button class="btn-primary" id="btnReplayRoute">🔄 Chơi lại tuyến này</button>
+          <button class="btn-secondary" id="btnSwitchRoute">🧭 Thử tuyến còn lại</button>
+          <button class="btn-ghost" id="btnSummaryMenu">☰ Về Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data/routes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/canvas-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
